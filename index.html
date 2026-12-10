@@ -1,0 +1,2291 @@
+```html
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>En route vers Avengers: Doomsday</title>
+  <style>
+    /* =========================================================
+       DESIGN TOKENS & RESET (MOBILE-FIRST, ZERO DEPENDENCY)
+       ========================================================= */
+    :root {
+      --bg-app: #0b0e14;
+      --bg-card: #151b26;
+      --bg-card-hover: #1c2433;
+      --bg-elevated: #1e2636;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      /* Code couleur 1 : Niveau d'importance */
+      --imp-indispensable: #dc2626;
+      --imp-indispensable-bg: rgba(220, 38, 38, 0.18);
+      --imp-important: #2563eb;
+      --imp-important-bg: rgba(37, 99, 235, 0.18);
+      --imp-non-essentiel: #64748b;
+      --imp-non-essentiel-bg: rgba(100, 116, 139, 0.22);
+
+      /* Code couleur 2 : Statut de visionnage (Frise) */
+      --status-unseen: #22c55e;
+      --status-unseen-bg: rgba(34, 197, 94, 0.15);
+      --status-long-ago: #f97316;
+      --status-long-ago-bg: rgba(249, 115, 22, 0.15);
+      --status-recent: #475569;
+
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-pill: 999px;
+
+      --shadow-card: 0 18px 40px rgba(0, 0, 0, 0.55);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      min-height: 100dvh;
+      overflow-x: hidden;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button {
+      font-family: inherit;
+      border: none;
+      background: none;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--imp-important);
+      outline-offset: 2px;
+    }
+
+    /* =========================================================
+       LAYOUT PRINCIPAL (CONTENEUR MOBILE CENTRÉ)
+       ========================================================= */
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: 16px 16px 32px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================================
+       BADGES COMMUNS
+       ========================================================= */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+    }
+
+    .badge-indispensable {
+      background: var(--imp-indispensable);
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(220, 38, 38, 0.4);
+    }
+
+    .badge-important {
+      background: var(--imp-important);
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(37, 99, 235, 0.35);
+    }
+
+    .badge-non-essentiel {
+      background: var(--imp-non-essentiel);
+      color: #f8fafc;
+    }
+
+    .badge-format {
+      background: rgba(15, 23, 42, 0.85);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(6px);
+    }
+
+    .badge-status-unseen {
+      background: var(--status-unseen-bg);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    .badge-status-long-ago {
+      background: var(--status-long-ago-bg);
+      color: #fb923c;
+      border: 1px solid rgba(249, 115, 22, 0.35);
+    }
+
+    /* =========================================================
+       BOUTONS GÉNÉRAUX
+       ========================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 20px;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 0.98rem;
+      transition: transform 0.12s ease, background-color 0.15s ease, opacity 0.15s ease;
+      width: 100%;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(22, 163, 74, 0.3);
+    }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .btn-ghost:hover {
+      color: var(--text-primary);
+    }
+
+    /* =========================================================
+       ÉCRAN 1 : ACCUEIL
+       ========================================================= */
+    .welcome-hero {
+      text-align: center;
+      padding: 20px 8px 16px;
+    }
+
+    .welcome-eyebrow {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #4ade80;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.28);
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 14px;
+    }
+
+    .welcome-title {
+      font-size: 1.85rem;
+      font-weight: 900;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+      background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .welcome-subtitle {
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+      max-width: 380px;
+      margin: 0 auto;
+    }
+
+    .info-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-top: 14px;
+    }
+
+    .info-card-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+
+    .choice-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .choice-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.88rem;
+    }
+
+    .choice-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    .dot-green { background: var(--status-unseen-bg); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.35); }
+    .dot-orange { background: var(--status-long-ago-bg); color: #fb923c; border: 1px solid rgba(249, 115, 22, 0.35); }
+    .dot-gray { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.28); }
+
+    .legend-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .welcome-actions {
+      margin-top: auto;
+      padding-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* =========================================================
+       ÉCRAN 2 : QUIZ / SWIPE
+       ========================================================= */
+    .quiz-header {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .quiz-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .btn-back:disabled {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .quiz-group-pill {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      background: var(--bg-elevated);
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .quiz-counter {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: var(--bg-elevated);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #2563eb, #22c55e);
+      border-radius: var(--radius-pill);
+      transition: width 0.25s ease;
+    }
+
+    /* Zone de la carte draggable */
+    .swipe-stage {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 430px;
+      margin-bottom: 14px;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .swipe-card {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      will-change: transform;
+      cursor: grab;
+    }
+
+    .swipe-card:active {
+      cursor: grabbing;
+    }
+
+    .swipe-card.animating {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+
+    /* Tampons visuels pendant le swipe */
+    .swipe-stamp {
+      position: absolute;
+      top: 18px;
+      z-index: 20;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      opacity: 0;
+      pointer-events: none;
+      border: 3px solid;
+      background: rgba(11, 14, 20, 0.82);
+      backdrop-filter: blur(4px);
+    }
+
+    .stamp-left {
+      right: 16px;
+      color: #4ade80;
+      border-color: #22c55e;
+      transform: rotate(8deg);
+    }
+
+    .stamp-up {
+      left: 50%;
+      transform: translateX(-50%);
+      color: #fb923c;
+      border-color: #f97316;
+    }
+
+    .stamp-right {
+      left: 16px;
+      color: #e2e8f0;
+      border-color: #94a3b8;
+      transform: rotate(-8deg);
+    }
+
+    /* Poster 2:3 sur la carte quiz */
+    .poster-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      background: #0f172a;
+    }
+
+    @media (min-height: 740px) {
+      .poster-frame {
+        aspect-ratio: 4 / 3;
+      }
+    }
+
+    .poster-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 2;
+    }
+
+    .poster-fallback {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 16px;
+      overflow: hidden;
+    }
+
+    .poster-fallback::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.16), transparent 45%),
+        linear-gradient(180deg, rgba(11, 14, 20, 0.15) 0%, rgba(11, 14, 20, 0.85) 100%);
+    }
+
+    .poster-fallback-bg-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -55%) rotate(-8deg);
+      font-size: 3.4rem;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      color: rgba(255, 255, 255, 0.08);
+      white-space: nowrap;
+      pointer-events: none;
+      text-transform: uppercase;
+    }
+
+    .poster-fallback-year {
+      position: relative;
+      z-index: 2;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: rgba(255, 255, 255, 0.75);
+      text-transform: uppercase;
+    }
+
+    .poster-fallback-title {
+      position: relative;
+      z-index: 2;
+      font-size: 1.35rem;
+      font-weight: 900;
+      line-height: 1.15;
+      color: #fff;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
+      margin-top: 2px;
+    }
+
+    .poster-overlay-badges {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      z-index: 5;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .card-body {
+      padding: 16px;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .card-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 8px;
+      color: var(--text-primary);
+    }
+
+    .card-desc {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .swipe-hint {
+      text-align: center;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    /* 3 gros boutons tactiles */
+    .quiz-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+    }
+
+    .action-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 13px 6px;
+      border-radius: var(--radius-md);
+      font-weight: 800;
+      font-size: 0.78rem;
+      text-align: center;
+      line-height: 1.2;
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .action-btn:active {
+      transform: scale(0.95);
+    }
+
+    .action-btn-icon {
+      font-size: 1.25rem;
+      line-height: 1;
+    }
+
+    .btn-unseen {
+      background: var(--status-unseen-bg);
+      color: #4ade80;
+      border: 1.5px solid rgba(34, 197, 94, 0.45);
+    }
+
+    .btn-long-ago {
+      background: var(--status-long-ago-bg);
+      color: #fb923c;
+      border: 1.5px solid rgba(249, 115, 22, 0.45);
+    }
+
+    .btn-recent {
+      background: rgba(148, 163, 184, 0.12);
+      color: #e2e8f0;
+      border: 1.5px solid rgba(148, 163, 184, 0.32);
+    }
+
+    /* =========================================================
+       ÉCRAN 3 : FRISE PERSONNALISÉE
+       ========================================================= */
+    .timeline-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .timeline-title {
+      font-size: 1.35rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .btn-edit-small {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #93c5fd;
+      background: rgba(37, 99, 235, 0.15);
+      border: 1px solid rgba(37, 99, 235, 0.35);
+      padding: 7px 11px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+    }
+
+    /* Résumé chiffré */
+    .summary-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat-box {
+      background: var(--bg-app);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 1.15rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-value.green { color: #4ade80; }
+    .stat-value.orange { color: #fb923c; }
+    .stat-value.blue { color: #60a5fa; }
+
+    .stat-label {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .watched-progress-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    /* Filtres */
+    .filters-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .filter-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-pill {
+      padding: 7px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .filter-pill.active {
+      background: var(--text-primary);
+      color: var(--bg-app);
+      border-color: var(--text-primary);
+    }
+
+    /* Groupes & Arcs */
+    .group-section {
+      margin-bottom: 22px;
+    }
+
+    .group-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.95rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-primary);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-strong);
+      margin-bottom: 12px;
+    }
+
+    .group-count {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: var(--bg-elevated);
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+    }
+
+    .arc-heading {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #93c5fd;
+      margin: 14px 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Cartes de la frise */
+    .timeline-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tl-card {
+      position: relative;
+      display: flex;
+      gap: 11px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 10px 10px 14px;
+      overflow: hidden;
+      transition: opacity 0.2s ease, transform 0.15s ease;
+    }
+
+    /* Barre latérale épaisse (Code couleur Statut) */
+    .tl-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 5px;
+    }
+
+    .tl-card.status-unseen::before {
+      background: var(--status-unseen);
+    }
+
+    .tl-card.status-long-ago::before {
+      background: var(--status-long-ago);
+    }
+
+    .tl-card.is-watched {
+      opacity: 0.56;
+    }
+
+    .tl-card.is-watched .tl-title {
+      text-decoration: line-through;
+      color: var(--text-secondary);
+    }
+
+    /* Vignette poster */
+    .tl-thumb {
+      position: relative;
+      width: 58px;
+      height: 86px;
+      border-radius: 8px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #0f172a;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .tl-thumb img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 2;
+    }
+
+    .tl-thumb-fallback {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 5px;
+    }
+
+    .tl-thumb-fallback span {
+      font-size: 0.56rem;
+      font-weight: 900;
+      line-height: 1.1;
+      color: #fff;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .tl-order-num {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      z-index: 4;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 6px;
+      background: rgba(11, 14, 20, 0.88);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .tl-content {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .tl-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .tl-badges .badge {
+      font-size: 0.64rem;
+      padding: 3px 7px;
+    }
+
+    .tl-title {
+      font-size: 0.94rem;
+      font-weight: 800;
+      line-height: 1.22;
+      color: var(--text-primary);
+    }
+
+    .tl-meta {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tl-footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .watch-check-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .watch-check-btn.checked {
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
+      border-color: rgba(34, 197, 94, 0.4);
+    }
+
+    .tl-quick-edit {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+
+    .tl-quick-edit:hover {
+      color: var(--text-primary);
+      background: var(--bg-elevated);
+    }
+
+    /* État vide */
+    .empty-state {
+      text-align: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 32px 20px;
+      margin: 12px 0 20px;
+    }
+
+    .empty-icon {
+      font-size: 2.6rem;
+      margin-bottom: 10px;
+    }
+
+    .empty-title {
+      font-size: 1.2rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .empty-desc {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    /* Actions bas de frise */
+    .timeline-footer-actions {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* =========================================================
+       TOAST & MODALES (SANS ALERT/CONFIRM NATIFS)
+       ========================================================= */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #16a34a;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.86rem;
+      padding: 12px 18px;
+      border-radius: var(--radius-pill);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 13, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 90;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .modal-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .modal-text {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .modal-textarea {
+      width: 100%;
+      height: 180px;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      resize: none;
+      margin-bottom: 14px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- =======================================================
+         ÉCRAN 1 : ACCUEIL
+         ======================================================= -->
+    <section id="screen-welcome" class="screen active">
+      <div class="welcome-hero">
+        <span class="welcome-eyebrow">Marathon personnalisé</span>
+        <h1 class="welcome-title">En route vers<br />Avengers: Doomsday</h1>
+        <p class="welcome-subtitle">
+          Trie rapidement 30 films et séries Marvel pour générer ta frise de visionnage sur mesure.
+        </p>
+      </div>
+
+      <div class="info-card">
+        <div class="info-card-title">Comment ça marche ?</div>
+        <div class="choice-list">
+          <div class="choice-row">
+            <div class="choice-dot dot-green">←</div>
+            <div><strong>Pas vu</strong> — Ajouté en <span style="color:#4ade80;font-weight:700;">vert</span> (« À voir »)</div>
+          </div>
+          <div class="choice-row">
+            <div class="choice-dot dot-orange">↑</div>
+            <div><strong>Vu il y a longtemps</strong> — Ajouté en <span style="color:#fb923c;font-weight:700;">orange</span> (« À revoir »)</div>
+          </div>
+          <div class="choice-row">
+            <div class="choice-dot dot-gray">→</div>
+            <div><strong>Vu récemment</strong> — Retiré automatiquement de ta liste</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <div class="info-card-title">Niveaux d'importance</div>
+        <div class="legend-grid">
+          <div class="legend-item"><span class="badge badge-indispensable">Indispensable</span></div>
+          <div class="legend-item"><span class="badge badge-important">Important</span></div>
+          <div class="legend-item"><span class="badge badge-non-essentiel">Non-essentiel</span></div>
+        </div>
+      </div>
+
+      <div class="welcome-actions" id="welcome-actions">
+        <button class="btn btn-primary" id="btn-start">Commencer (30 titres)</button>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         ÉCRAN 2 : QUIZ / SWIPE
+         ======================================================= -->
+    <section id="screen-quiz" class="screen">
+      <div class="quiz-header">
+        <div class="quiz-top-row">
+          <button class="btn-back" id="btn-quiz-back" aria-label="Annuler la dernière réponse">
+            ← Retour
+          </button>
+          <span class="quiz-group-pill" id="quiz-group-label">Branche X-Men</span>
+          <span class="quiz-counter" id="quiz-counter">1 / 30</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="quiz-progress-fill" style="width: 3%;"></div>
+        </div>
+      </div>
+
+      <div class="swipe-stage" id="swipe-stage">
+        <!-- La carte active est injectée ici par JS -->
+      </div>
+
+      <div class="swipe-hint">Glisse la carte (← Pas vu · ↑ Il y a longtemps · → Récent) ou utilise les boutons</div>
+
+      <div class="quiz-actions">
+        <button class="action-btn btn-unseen" id="btn-choice-unseen">
+          <span class="action-btn-icon">✕</span>
+          <span>Pas vu</span>
+        </button>
+        <button class="action-btn btn-long-ago" id="btn-choice-long-ago">
+          <span class="action-btn-icon">↺</span>
+          <span>Il y a longtemps</span>
+        </button>
+        <button class="action-btn btn-recent" id="btn-choice-recent">
+          <span class="action-btn-icon">✓</span>
+          <span>Vu récemment</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         ÉCRAN 3 : FRISE PERSONNALISÉE
+         ======================================================= -->
+    <section id="screen-timeline" class="screen">
+      <div class="timeline-header">
+        <h2 class="timeline-title">Ta frise Doomsday</h2>
+        <button class="btn-edit-small" id="btn-edit-answers">Modifier mes réponses</button>
+      </div>
+
+      <div class="summary-panel">
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-value green" id="stat-unseen">0</div>
+            <div class="stat-label">À voir</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value orange" id="stat-long-ago">0</div>
+            <div class="stat-label">À revoir</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value blue" id="stat-duration">0h</div>
+            <div class="stat-label">Temps restant</div>
+          </div>
+        </div>
+        <div class="watched-progress-row">
+          <span>Progression du marathon</span>
+          <span id="stat-watched-label">0 / 0 regardé</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="timeline-progress-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <div class="filters-box">
+        <div class="filter-row" id="filter-format-row" role="group" aria-label="Filtrer par format">
+          <button class="filter-pill active" data-format="all">Films + Séries</button>
+          <button class="filter-pill" data-format="Film">Films uniquement</button>
+          <button class="filter-pill" data-format="Série">Séries uniquement</button>
+        </div>
+        <div class="filter-row" id="filter-imp-row" role="group" aria-label="Filtrer par importance">
+          <button class="filter-pill active" data-imp="all">Tout</button>
+          <button class="filter-pill" data-imp="indispensable+important">Indispensable + Important</button>
+          <button class="filter-pill" data-imp="indispensable">Indispensable</button>
+        </div>
+      </div>
+
+      <div id="timeline-container">
+        <!-- Groupes, arcs et cartes générés dynamiquement -->
+      </div>
+
+      <div class="timeline-footer-actions">
+        <button class="btn btn-primary" id="btn-copy-timeline">
+          📋 Copier ma frise
+        </button>
+        <button class="btn btn-ghost" id="btn-reset-quiz">
+          Recommencer le quiz depuis zéro
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Toast de notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Modale de confirmation de réinitialisation -->
+  <div class="modal-backdrop" id="modal-reset">
+    <div class="modal-box">
+      <div class="modal-title">Recommencer le quiz ?</div>
+      <p class="modal-text">
+        Toutes tes réponses et les titres déjà cochés comme regardés seront effacés sur cet appareil.
+      </p>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="btn-reset-cancel">Annuler</button>
+        <button class="btn btn-primary" id="btn-reset-confirm" style="background:#dc2626;box-shadow:none;">Réinitialiser</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale de secours pour copier le texte si le presse-papiers est bloqué -->
+  <div class="modal-backdrop" id="modal-copy-fallback">
+    <div class="modal-box">
+      <div class="modal-title">Copie ta frise</div>
+      <p class="modal-text">
+        Ton navigateur a bloqué la copie automatique. Sélectionne le texte ci-dessous pour le coller dans ton message :
+      </p>
+      <textarea class="modal-textarea" id="copy-fallback-text" readonly></textarea>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="btn-copy-fallback-close">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================
+       DONNÉES DES 30 TITRES (ORDRE OPTIMAL, CHEMINS & THÈMES)
+       ========================================================= */
+    const TITLES = [
+      // GROUPE 1 : BRANCHE X-MEN
+      {
+        id: 'xmen-1',
+        poster: 'posters/xmen-1.jpg',
+        title: 'X-Men',
+        year: '2000',
+        format: 'Film',
+        importance: 'indispensable',
+        duration: 104,
+        group: 'Branche X-Men',
+        arc: 'Héritage Fox',
+        desc: "Introduit l'équipe historique (Xavier, Magnéto, Cyclope, Mystique), tous de retour dans Doomsday.",
+        gradient: 'linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #020617 100%)'
+      },
+      {
+        id: 'xmen-2',
+        poster: 'posters/xmen-2.jpg',
+        title: 'X-Men 2',
+        year: '2003',
+        format: 'Film',
+        importance: 'important',
+        duration: 134,
+        group: 'Branche X-Men',
+        arc: 'Héritage Fox',
+        desc: "Approfondit la dynamique du groupe et introduit Diablo (Alan Cumming), également au casting.",
+        gradient: 'linear-gradient(135deg, #1e1b4b 0%, #3730a3 55%, #090d16 100%)'
+      },
+      {
+        id: 'xmen-3',
+        poster: 'posters/xmen-3.jpg',
+        title: "X-Men : L'Affrontement final",
+        year: '2006',
+        format: 'Film',
+        importance: 'non-essentiel',
+        duration: 104,
+        group: 'Branche X-Men',
+        arc: 'Héritage Fox',
+        desc: "Introduit le Fauve incarné par Kelsey Grammer.",
+        gradient: 'linear-gradient(135deg, #450a0a 0%, #991b1b 55%, #111827 100%)'
+      },
+      {
+        id: 'xmen-dofp',
+        poster: 'posters/xmen-dofp.jpg',
+        title: 'X-Men: Days of Future Past',
+        year: '2014',
+        format: 'Film',
+        importance: 'important',
+        duration: 132,
+        group: 'Branche X-Men',
+        arc: 'Héritage Fox',
+        desc: "Réécrit et stabilise la ligne temporelle de l'équipe originale.",
+        gradient: 'linear-gradient(135deg, #172554 0%, #9a3412 60%, #0f172a 100%)'
+      },
+      {
+        id: 'logan',
+        poster: 'posters/logan.jpg',
+        title: 'Logan',
+        year: '2017',
+        format: 'Film',
+        importance: 'non-essentiel',
+        duration: 137,
+        group: 'Branche X-Men',
+        arc: 'Héritage Fox',
+        desc: "Donne tout son sens au statut d'« être d'ancrage » au cœur de Deadpool & Wolverine.",
+        gradient: 'linear-gradient(135deg, #431407 0%, #b45309 55%, #1c1917 100%)'
+      },
+
+      // GROUPE 2 : BRANCHE MCU — ARC 1 : FONDATIONS
+      {
+        id: 'cap-1',
+        poster: 'posters/cap-1.jpg',
+        title: 'Captain America: First Avenger',
+        year: '2011',
+        format: 'Film',
+        importance: 'non-essentiel',
+        duration: 124,
+        group: 'Branche MCU',
+        arc: 'Arc 1 : Fondations',
+        desc: "Pose les origines du trio Steve Rogers, Peggy Carter et Bucky Barnes.",
+        gradient: 'linear-gradient(135deg, #1e3a8a 0%, #991b1b 60%, #0f172a 100%)'
+      },
+      {
+        id: 'avengers-1',
+        poster: 'posters/avengers-1.jpg',
+        title: 'Avengers',
+        year: '2012',
+        format: 'Film',
+        importance: 'non-essentiel',
+        duration: 143,
+        group: 'Branche MCU',
+        arc: 'Arc 1 : Fondations',
+        desc: "Bataille de New York : point de départ de la déviation temporelle de Loki.",
+        gradient: 'linear-gradient(135deg, #0c4a6e 0%, #0284c7 55%, #0f172a 100%)'
+      },
+      {
+        id: 'cap-2',
+        poster: 'posters/cap-2.jpg',
+        title: "Captain America : Le Soldat de l'Hiver",
+        year: '2014',
+        format: 'Film',
+        importance: 'non-essentiel',
+        duration: 136,
+        group: 'Branche MCU',
+        arc: 'Arc 1 : Fondations',
+        desc: "Introduit Sam Wilson et installe l'arc de Bucky Barnes.",
+        gradient: 'linear-gradient(135deg, #1e293b 0%, #475569 55%, #090d16 100%)'
+      },
+      {
+        id: 'cap-3',
+        poster: 'posters/cap-3.jpg',
+        title: 'Captain America: Civil War',
+        year: '2016',
+        format: 'Film',
+        importance: 'non-essentiel',
+        duration: 147,
+        group: 'Branche MCU',
+        arc: 'Arc 1 : Fondations',
+        desc: "Fracture des Avengers ; introduit le Wakanda, Spider-Man et Ant-Man en équipe.",
+        gradient: 'linear-gradient(135deg, #1d4ed8 0%, #b91c1c 60%, #0f172a 100%)'
+      },
+      {
+        id: 'thor-3',
+        poster: 'posters/thor-3.jpg',
+        title: 'Thor: Ragnarok',
+        year: '2017',
+        format: 'Film',
+        importance: 'non-essentiel',
+        duration: 130,
+        group: 'Branche MCU',
+        arc: 'Arc 1 : Fondations',
+        desc: "Redéfinit Thor et sa relation avec Loki juste avant la chute d'Asgard.",
+        gradient: 'linear-gradient(135deg, #7e22ce 0%, #ea580c 58%, #0f172a 100%)'
+      },
+      {
+        id: 'avengers-iw',
+        poster: 'posters/avengers-iw.jpg',
+        title: 'Avengers: Infinity War',
+        year: '2018',
+        format: 'Film',
+        importance: 'important',
+        duration: 149,
+        group: 'Branche MCU',
+        arc: 'Arc 1 : Fondations',
+        desc: "Premier acte du climax de la Saga de l'Infini et traumatisme collectif des héros.",
+        gradient: 'linear-gradient(135deg, #3b0764 0%, #a21caf 55%, #0f172a 100%)'
+      },
+      {
+        id: 'avengers-endgame',
+        poster: 'posters/avengers-endgame.jpg',
+        title: 'Avengers: Endgame',
+        year: '2019',
+        format: 'Film',
+        importance: 'indispensable',
+        duration: 181,
+        group: 'Branche MCU',
+        arc: 'Arc 1 : Fondations',
+        desc: "Conséquences du voyage temporel et poids du sacrifice de Tony Stark face à Doom.",
+        gradient: 'linear-gradient(135deg, #312e81 0%, #6d28d9 55%, #090d16 100%)'
+      },
+
+      // ARC 2 : L'APRÈS-ENDGAME & LA RELÈVE
+      {
+        id: 'wandavision',
+        poster: 'posters/wandavision.jpg',
+        title: 'WandaVision',
+        year: '2021 (9 ép.)',
+        format: 'Série',
+        importance: 'non-essentiel',
+        duration: 350,
+        group: 'Branche MCU',
+        arc: "Arc 2 : L'après-Endgame & la relève",
+        desc: "Explique la bascule de Wanda avant Doctor Strange 2 et la naissance de Vision blanc.",
+        gradient: 'linear-gradient(135deg, #881337 0%, #e11d48 55%, #111827 100%)'
+      },
+      {
+        id: 'falcon-ws',
+        poster: 'posters/falcon-ws.jpg',
+        title: "Falcon et le Soldat de l'Hiver",
+        year: '2021 (6 ép.)',
+        format: 'Série',
+        importance: 'important',
+        duration: 300,
+        group: 'Branche MCU',
+        arc: "Arc 2 : L'après-Endgame & la relève",
+        desc: "Passation du bouclier à Sam Wilson ; introduit Joaquin Torres et U.S. Agent.",
+        gradient: 'linear-gradient(135deg, #1e3a8a 0%, #334155 55%, #0f172a 100%)'
+      },
+      {
+        id: 'loki',
+        poster: 'posters/loki.jpg',
+        title: 'Loki (Saisons 1 & 2)',
+        year: '2021–2023 (12 ép.)',
+        format: 'Série',
+        importance: 'indispensable',
+        duration: 600,
+        group: 'Branche MCU',
+        arc: "Arc 2 : L'après-Endgame & la relève",
+        desc: "Pilier du multivers, du TVA et du nouveau statut de Loki.",
+        gradient: 'linear-gradient(135deg, #064e3b 0%, #15803d 55%, #0b0e14 100%)'
+      },
+      {
+        id: 'black-widow',
+        poster: 'posters/black-widow.jpg',
+        title: 'Black Widow',
+        year: '2021',
+        format: 'Film',
+        importance: 'non-essentiel',
+        duration: 134,
+        group: 'Branche MCU',
+        arc: "Arc 2 : L'après-Endgame & la relève",
+        desc: "Origines directes de Yelena Belova et Red Guardian (piliers des Thunderbolts*).",
+        gradient: 'linear-gradient(135deg, #450a0a 0%, #dc2626 55%, #090d16 100%)'
+      },
+      {
+        id: 'shang-chi',
+        poster: 'posters/shang-chi.jpg',
+        title: 'Shang-Chi et la Légende des Dix Anneaux',
+        year: '2021',
+        format: 'Film',
+        importance: 'important',
+        duration: 132,
+        group: 'Branche MCU',
+        arc: "Arc 2 : L'après-Endgame & la relève",
+        desc: "Présente Shang-Chi et le signal mystérieux émis par les Dix Anneaux.",
+        gradient: 'linear-gradient(135deg, #7f1d1d 0%, #d97706 58%, #0f172a 100%)'
+      },
+      {
+        id: 'hawkeye',
+        poster: 'posters/hawkeye.jpg',
+        title: 'Hawkeye',
+        year: '2021 (6 ép.)',
+        format: 'Série',
+        importance: 'non-essentiel',
+        duration: 285,
+        group: 'Branche MCU',
+        arc: "Arc 2 : L'après-Endgame & la relève",
+        desc: "Introduit Kate Bishop et prolonge l'arc de Yelena.",
+        gradient: 'linear-gradient(135deg, #4c1d95 0%, #7c3aed 55%, #0f172a 100%)'
+      },
+      {
+        id: 'spiderman-nwh',
+        poster: 'posters/spiderman-nwh.jpg',
+        title: 'Spider-Man: No Way Home',
+        year: '2021',
+        format: 'Film',
+        importance: 'important',
+        duration: 148,
+        group: 'Branche MCU',
+        arc: "Arc 2 : L'après-Endgame & la relève",
+        desc: "Première fracture multiverselle majeure et remise à zéro de Peter Parker.",
+        gradient: 'linear-gradient(135deg, #991b1b 0%, #1d4ed8 60%, #0f172a 100%)'
+      },
+      {
+        id: 'doctor-strange-2',
+        poster: 'posters/doctor-strange-2.jpg',
+        title: 'Doctor Strange in the Multiverse of Madness',
+        year: '2022',
+        format: 'Film',
+        importance: 'indispensable',
+        duration: 126,
+        group: 'Branche MCU',
+        arc: "Arc 2 : L'après-Endgame & la relève",
+        desc: "Pose la règle des incursions (collisions destructrices entre univers).",
+        gradient: 'linear-gradient(135deg, #7f1d1d 0%, #6d28d9 58%, #090d16 100%)'
+      },
+      {
+        id: 'ms-marvel',
+        poster: 'posters/ms-marvel.jpg',
+        title: 'Ms. Marvel',
+        year: '2022 (6 ép.)',
+        format: 'Série',
+        importance: 'non-essentiel',
+        duration: 270,
+        group: 'Branche MCU',
+        arc: "Arc 2 : L'après-Endgame & la relève",
+        desc: "Introduit Kamala Khan, membre de la jeune garde.",
+        gradient: 'linear-gradient(135deg, #1d4ed8 0%, #db2777 58%, #0f172a 100%)'
+      },
+      {
+        id: 'black-panther-2',
+        poster: 'posters/black-panther-2.jpg',
+        title: 'Black Panther: Wakanda Forever',
+        year: '2022',
+        format: 'Film',
+        importance: 'important',
+        duration: 161,
+        group: 'Branche MCU',
+        arc: "Arc 2 : L'après-Endgame & la relève",
+        desc: "Installe Shuri en Black Panther et introduit Namor et Talokan.",
+        gradient: 'linear-gradient(135deg, #3b0764 0%, #0e7490 58%, #090d16 100%)'
+      },
+
+      // ARC 3 : CRISE DU MULTIVERS & DERNIÈRE LIGNE DROITE
+      {
+        id: 'antman-3',
+        poster: 'posters/antman-3.jpg',
+        title: 'Ant-Man et la Guêpe : Quantumania',
+        year: '2023',
+        format: 'Film',
+        importance: 'non-essentiel',
+        duration: 124,
+        group: 'Branche MCU',
+        arc: 'Arc 3 : Crise du Multivers & dernière ligne droite',
+        desc: "Installe Cassie Lang en héroïne et ancre Scott Lang dans le multivers.",
+        gradient: 'linear-gradient(135deg, #581c87 0%, #be123c 58%, #0f172a 100%)'
+      },
+      {
+        id: 'the-marvels',
+        poster: 'posters/the-marvels.jpg',
+        title: 'The Marvels',
+        year: '2023',
+        format: 'Film',
+        importance: 'non-essentiel',
+        duration: 105,
+        group: 'Branche MCU',
+        arc: 'Arc 3 : Crise du Multivers & dernière ligne droite',
+        desc: "Film secondaire, mais sa scène post-générique connecte directement à l'univers X-Men.",
+        gradient: 'linear-gradient(135deg, #1e3a8a 0%, #b45309 58%, #0f172a 100%)'
+      },
+      {
+        id: 'deadpool-wolverine',
+        poster: 'posters/deadpool-wolverine.jpg',
+        title: 'Deadpool & Wolverine',
+        year: '2024',
+        format: 'Film',
+        importance: 'indispensable',
+        duration: 128,
+        group: 'Branche MCU',
+        arc: 'Arc 3 : Crise du Multivers & dernière ligne droite',
+        desc: "Pont direct entre les X-Men et le MCU : êtres d'ancrage, TVA au cinéma et Gambit.",
+        gradient: 'linear-gradient(135deg, #991b1b 0%, #ca8a04 58%, #090d16 100%)'
+      },
+      {
+        id: 'cap-4',
+        poster: 'posters/cap-4.jpg',
+        title: 'Captain America: Brave New World',
+        year: '2025',
+        format: 'Film',
+        importance: 'important',
+        duration: 118,
+        group: 'Branche MCU',
+        arc: 'Arc 3 : Crise du Multivers & dernière ligne droite',
+        desc: "Officialise Sam Wilson en Captain America et relance la formation des Avengers.",
+        gradient: 'linear-gradient(135deg, #1e3a8a 0%, #dc2626 58%, #0f172a 100%)'
+      },
+      {
+        id: 'thunderbolts',
+        poster: 'posters/thunderbolts.jpg',
+        title: 'Thunderbolts*',
+        year: '2025',
+        format: 'Film',
+        importance: 'indispensable',
+        duration: 126,
+        group: 'Branche MCU',
+        arc: 'Arc 3 : Crise du Multivers & dernière ligne droite',
+        desc: "Forme les New Avengers (Yelena, Bucky, Sentry, U.S. Agent, Ghost, Red Guardian).",
+        gradient: 'linear-gradient(135deg, #334155 0%, #eab308 58%, #090d16 100%)'
+      },
+      {
+        id: 'f4-first-steps',
+        poster: 'posters/f4-first-steps.jpg',
+        title: 'Les Quatre Fantastiques : Premiers Pas',
+        year: '2025',
+        format: 'Film',
+        importance: 'indispensable',
+        duration: 115,
+        group: 'Branche MCU',
+        arc: 'Arc 3 : Crise du Multivers & dernière ligne droite',
+        desc: "Introduit la Terre-828, l'équipe et la menace directe de Victor Von Doom.",
+        gradient: 'linear-gradient(135deg, #0369a1 0%, #38bdf8 55%, #0f172a 100%)'
+      },
+      {
+        id: 'spiderman-bnd',
+        poster: 'posters/spiderman-bnd.jpg',
+        title: 'Spider-Man: Brand New Day',
+        year: '2026',
+        format: 'Film',
+        importance: 'important',
+        duration: 135,
+        group: 'Branche MCU',
+        arc: 'Arc 3 : Crise du Multivers & dernière ligne droite',
+        desc: "Dernier film avant Doomsday ; met à jour le statu quo de Peter Parker et Bruce Banner.",
+        gradient: 'linear-gradient(135deg, #b91c1c 0%, #2563eb 58%, #090d16 100%)'
+      },
+      {
+        id: 'visionquest',
+        poster: 'posters/visionquest.jpg',
+        title: 'VisionQuest',
+        year: '2026 (8 ép.)',
+        format: 'Série',
+        importance: 'non-essentiel',
+        duration: 360,
+        group: 'Branche MCU',
+        arc: 'Arc 3 : Crise du Multivers & dernière ligne droite',
+        desc: "Suite directe de WandaVision centrée sur Vision blanc avant Doomsday.",
+        gradient: 'linear-gradient(135deg, #334155 0%, #06b6d4 55%, #0f172a 100%)'
+      }
+    ];
+
+    /* =========================================================
+       GESTION DE L'ÉTAT & PERSISTANCE (LOCALSTORAGE)
+       ========================================================= */
+    const STORAGE_KEY = 'doomsday_marathon_v1';
+
+    let state = {
+      answers: {},       // { [id]: 'unseen' | 'long-ago' | 'recent' }
+      watched: {},       // { [id]: true }
+      filterFormat: 'all', // 'all' | 'Film' | 'Série'
+      filterImp: 'all',    // 'all' | 'indispensable+important' | 'indispensable'
+      quizIndex: 0
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {
+        // Ignore les erreurs de stockage privé
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignore si localStorage indisponible
+      }
+    }
+
+    /* =========================================================
+       UTILITAIRES
+       ========================================================= */
+    function formatDuration(totalMinutes) {
+      if (totalMinutes <= 0) return '0 min';
+      const h = Math.floor(totalMinutes / 60);
+      const m = totalMinutes % 60;
+      if (h === 0) return `${m} min`;
+      if (m === 0) return `${h}h`;
+      return `${h}h ${m < 10 ? '0' : ''}${m}`;
+    }
+
+    function getImportanceLabel(imp) {
+      if (imp === 'indispensable') return 'Indispensable';
+      if (imp === 'important') return 'Important';
+      return 'Non-essentiel';
+    }
+
+    function getImportanceEmoji(imp) {
+      if (imp === 'indispensable') return '🔴';
+      if (imp === 'important') return '🔵';
+      return '⚪';
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const el = document.getElementById('toast');
+      el.textContent = message;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function showScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    /* =========================================================
+       ÉCRAN 1 : ACCUEIL
+       ========================================================= */
+    function renderWelcome() {
+      const actionsEl = document.getElementById('welcome-actions');
+      const answeredCount = Object.keys(state.answers).length;
+
+      if (answeredCount === TITLES.length) {
+        actionsEl.innerHTML = `
+          <button class="btn btn-primary" id="btn-go-timeline">Voir ma frise personnalisée</button>
+          <button class="btn btn-secondary" id="btn-resume-quiz">Modifier mes réponses</button>
+        `;
+        document.getElementById('btn-go-timeline').addEventListener('click', () => {
+          renderTimeline();
+          showScreen('screen-timeline');
+        });
+        document.getElementById('btn-resume-quiz').addEventListener('click', () => {
+          state.quizIndex = 0;
+          renderQuizCard();
+          showScreen('screen-quiz');
+        });
+      } else if (answeredCount > 0) {
+        actionsEl.innerHTML = `
+          <button class="btn btn-primary" id="btn-resume-quiz">Reprendre le quiz (${answeredCount} / ${TITLES.length})</button>
+          <button class="btn btn-secondary" id="btn-go-timeline">Voir l'aperçu de ma frise</button>
+        `;
+        document.getElementById('btn-resume-quiz').addEventListener('click', () => {
+          const nextUnanswered = TITLES.findIndex(t => !state.answers[t.id]);
+          state.quizIndex = nextUnanswered >= 0 ? nextUnanswered : 0;
+          renderQuizCard();
+          showScreen('screen-quiz');
+        });
+        document.getElementById('btn-go-timeline').addEventListener('click', () => {
+          renderTimeline();
+          showScreen('screen-timeline');
+        });
+      } else {
+        actionsEl.innerHTML = `
+          <button class="btn btn-primary" id="btn-start">Commencer (${TITLES.length} titres)</button>
+        `;
+        document.getElementById('btn-start').addEventListener('click', () => {
+          state.quizIndex = 0;
+          renderQuizCard();
+          showScreen('screen-quiz');
+        });
+      }
+    }
+
+    /* =========================================================
+       ÉCRAN 2 : QUIZ & GESTES SWIPE
+       ========================================================= */
+    let isAnimatingCard = false;
+
+    function renderQuizCard() {
+      if (state.quizIndex >= TITLES.length) {
+        renderTimeline();
+        showScreen('screen-timeline');
+        return;
+      }
+
+      const item = TITLES[state.quizIndex];
+      document.getElementById('quiz-group-label').textContent = item.group;
+      document.getElementById('quiz-counter').textContent = `${state.quizIndex + 1} / ${TITLES.length}`;
+      const pct = ((state.quizIndex + 1) / TITLES.length) * 100;
+      document.getElementById('quiz-progress-fill').style.width = `${pct}%`;
+      document.getElementById('btn-quiz-back').disabled = state.quizIndex === 0;
+
+      const stage = document.getElementById('swipe-stage');
+      stage.innerHTML = `
+        <article class="swipe-card" id="active-swipe-card">
+          <div class="swipe-stamp stamp-left" id="stamp-left">PAS VU</div>
+          <div class="swipe-stamp stamp-up" id="stamp-up">IL Y A LONGTEMPS</div>
+          <div class="swipe-stamp stamp-right" id="stamp-right">VU RÉCEMMENT</div>
+
+          <div class="poster-frame">
+            <img
+              class="poster-img"
+              src="${item.poster}"
+              alt="Affiche de ${item.title}"
+              onerror="this.style.display='none';"
+            />
+            <div class="poster-fallback" style="background: ${item.gradient};">
+              <div class="poster-fallback-bg-text">${item.format}</div>
+              <div class="poster-fallback-year">${item.year} • ${item.arc}</div>
+              <div class="poster-fallback-title">${item.title}</div>
+            </div>
+            <div class="poster-overlay-badges">
+              <span class="badge badge-${item.importance}">${getImportanceLabel(item.importance)}</span>
+              <span class="badge badge-format">${item.format}</span>
+            </div>
+          </div>
+
+          <div class="card-body">
+            <div class="card-meta">
+              <span>${item.year}</span>
+              <span>•</span>
+              <span>~${formatDuration(item.duration)}</span>
+            </div>
+            <h3 class="card-title">${item.title}</h3>
+            <p class="card-desc">${item.desc}</p>
+          </div>
+        </article>
+      `;
+
+      attachSwipeHandlers(document.getElementById('active-swipe-card'));
+    }
+
+    function submitAnswer(status, swipeDirection = null) {
+      if (isAnimatingCard) return;
+      isAnimatingCard = true;
+
+      const item = TITLES[state.quizIndex];
+      state.answers[item.id] = status;
+      saveState();
+
+      const card = document.getElementById('active-swipe-card');
+      if (card) {
+        card.classList.add('animating');
+        if (swipeDirection === 'left' || (!swipeDirection && status === 'unseen')) {
+          card.style.transform = 'translateX(-125%) rotate(-14deg)';
+        } else if (swipeDirection === 'up' || (!swipeDirection && status === 'long-ago')) {
+          card.style.transform = 'translateY(-115%) scale(0.92)';
+        } else {
+          card.style.transform = 'translateX(125%) rotate(14deg)';
+        }
+        card.style.opacity = '0';
+      }
+
+      setTimeout(() => {
+        state.quizIndex += 1;
+        saveState();
+        isAnimatingCard = false;
+        renderQuizCard();
+      }, 240);
+    }
+
+    function attachSwipeHandlers(card) {
+      let startX = 0;
+      let startY = 0;
+      let currentX = 0;
+      let currentY = 0;
+      let dragging = false;
+
+      const stampLeft = document.getElementById('stamp-left');
+      const stampUp = document.getElementById('stamp-up');
+      const stampRight = document.getElementById('stamp-right');
+
+      function onStart(e) {
+        if (isAnimatingCard) return;
+        dragging = true;
+        card.classList.remove('animating');
+        const pt = e.touches ? e.touches[0] : e;
+        startX = pt.clientX;
+        startY = pt.clientY;
+        currentX = 0;
+        currentY = 0;
+      }
+
+      function onMove(e) {
+        if (!dragging) return;
+        const pt = e.touches ? e.touches[0] : e;
+        currentX = pt.clientX - startX;
+        currentY = pt.clientY - startY;
+
+        const rotate = currentX * 0.045;
+        card.style.transform = `translate3d(${currentX}px, ${currentY}px, 0) rotate(${rotate}deg)`;
+
+        // Affichage dynamique des tampons
+        const absX = Math.abs(currentX);
+        const absY = Math.abs(currentY);
+
+        stampLeft.style.opacity = 0;
+        stampUp.style.opacity = 0;
+        stampRight.style.opacity = 0;
+
+        if (currentY < -45 && absY > absX) {
+          stampUp.style.opacity = Math.min(1, (-currentY - 30) / 80);
+        } else if (currentX < -30) {
+          stampLeft.style.opacity = Math.min(1, (-currentX - 20) / 80);
+        } else if (currentX > 30) {
+          stampRight.style.opacity = Math.min(1, (currentX - 20) / 80);
+        }
+      }
+
+      function onEnd() {
+        if (!dragging) return;
+        dragging = false;
+
+        const thresholdX = 95;
+        const thresholdY = 85;
+
+        if (currentY < -thresholdY && Math.abs(currentY) > Math.abs(currentX)) {
+          submitAnswer('long-ago', 'up');
+        } else if (currentX < -thresholdX) {
+          submitAnswer('unseen', 'left');
+        } else if (currentX > thresholdX) {
+          submitAnswer('recent', 'right');
+        } else {
+          // Retour élastique au centre
+          card.classList.add('animating');
+          card.style.transform = 'translate3d(0, 0, 0) rotate(0deg)';
+          stampLeft.style.opacity = 0;
+          stampUp.style.opacity = 0;
+          stampRight.style.opacity = 0;
+        }
+      }
+
+      card.addEventListener('touchstart', onStart, { passive: true });
+      card.addEventListener('touchmove', onMove, { passive: true });
+      card.addEventListener('touchend', onEnd);
+      card.addEventListener('mousedown', onStart);
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onEnd);
+    }
+
+    /* =========================================================
+       ÉCRAN 3 : FRISE PERSONNALISÉE & FILTRES
+       ========================================================= */
+    function getFilteredTimelineItems() {
+      return TITLES.filter(item => {
+        const status = state.answers[item.id];
+        // On retire les films vus récemment (et ceux non répondus si on visite avant la fin)
+        if (status !== 'unseen' && status !== 'long-ago') return false;
+
+        if (state.filterFormat !== 'all' && item.format !== state.filterFormat) return false;
+
+        if (state.filterImp === 'indispensable' && item.importance !== 'indispensable') return false;
+        if (
+          state.filterImp === 'indispensable+important' &&
+          item.importance === 'non-essentiel'
+        ) {
+          return false;
+        }
+
+        return true;
+      });
+    }
+
+    function renderTimeline() {
+      // Synchronise les boutons de filtres
+      document.querySelectorAll('#filter-format-row .filter-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.format === state.filterFormat);
+      });
+      document.querySelectorAll('#filter-imp-row .filter-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.imp === state.filterImp);
+      });
+
+      const items = getFilteredTimelineItems();
+
+      // Calcul des statistiques
+      const unseenCount = items.filter(i => state.answers[i.id] === 'unseen').length;
+      const longAgoCount = items.filter(i => state.answers[i.id] === 'long-ago').length;
+      const watchedCount = items.filter(i => state.watched[i.id]).length;
+      const remainingMinutes = items
+        .filter(i => !state.watched[i.id])
+        .reduce((acc, i) => acc + i.duration, 0);
+
+      document.getElementById('stat-unseen').textContent = unseenCount;
+      document.getElementById('stat-long-ago').textContent = longAgoCount;
+      document.getElementById('stat-duration').textContent = formatDuration(remainingMinutes);
+      document.getElementById('stat-watched-label').textContent = `${watchedCount} / ${items.length} regardé${watchedCount > 1 ? 's' : ''}`;
+
+      const progressPct = items.length > 0 ? Math.round((watchedCount / items.length) * 100) : 100;
+      document.getElementById('timeline-progress-fill').style.width = `${progressPct}%`;
+
+      const container = document.getElementById('timeline-container');
+
+      if (items.length === 0) {
+        const anyNonRecent = TITLES.some(t => state.answers[t.id] === 'unseen' || state.answers[t.id] === 'long-ago');
+        container.innerHTML = anyNonRecent
+          ? `
+            <div class="empty-state">
+              <div class="empty-icon">🔍</div>
+              <div class="empty-title">Aucun titre avec ces filtres</div>
+              <p class="empty-desc">Essaie d'élargir les filtres ci-dessus (Films + Séries ou Tout) pour afficher ta sélection.</p>
+            </div>
+          `
+          : `
+            <div class="empty-state">
+              <div class="empty-icon">🛡️</div>
+              <div class="empty-title">Tu es prêt pour Avengers: Doomsday !</div>
+              <p class="empty-desc">Tu as déjà vu récemment tous les films et séries de la liste. Il ne te reste plus qu'à réserver ta place de cinéma.</p>
+            </div>
+          `;
+        return;
+      }
+
+      // Groupement par Branche puis par Arc (en masquant automatiquement les groupes/arcs vides)
+      const groupsOrder = ['Branche X-Men', 'Branche MCU'];
+      let globalOrder = 1;
+      let html = '';
+
+      groupsOrder.forEach(groupName => {
+        const groupItems = items.filter(i => i.group === groupName);
+        if (groupItems.length === 0) return;
+
+        html += `
+          <div class="group-section">
+            <div class="group-heading">
+              <span>${groupName}</span>
+              <span class="group-count">${groupItems.length} titre${groupItems.length > 1 ? 's' : ''}</span>
+            </div>
+        `;
+
+        // Récupérer les arcs présents dans l'ordre d'apparition
+        const arcs = [...new Set(groupItems.map(i => i.arc))];
+        arcs.forEach(arcName => {
+          const arcItems = groupItems.filter(i => i.arc === arcName);
+          if (groupName === 'Branche MCU') {
+            html += `<div class="arc-heading">▸ ${arcName}</div>`;
+          }
+
+          html += `<div class="timeline-list">`;
+          arcItems.forEach(item => {
+            const status = state.answers[item.id];
+            const isWatched = Boolean(state.watched[item.id]);
+            const statusClass = status === 'unseen' ? 'status-unseen' : 'status-long-ago';
+            const statusBadge =
+              status === 'unseen'
+                ? '<span class="badge badge-status-unseen">À voir</span>'
+                : '<span class="badge badge-status-long-ago">À revoir</span>';
+
+            html += `
+              <article class="tl-card ${statusClass} ${isWatched ? 'is-watched' : ''}">
+                <div class="tl-thumb">
+                  <span class="tl-order-num">${globalOrder++}</span>
+                  <img
+                    src="${item.poster}"
+                    alt="${item.title}"
+                    onerror="this.style.display='none';"
+                  />
+                  <div class="tl-thumb-fallback" style="background: ${item.gradient};">
+                    <span>${item.title}</span>
+                  </div>
+                </div>
+
+                <div class="tl-content">
+                  <div>
+                    <div class="tl-badges">
+                      ${statusBadge}
+                      <span class="badge badge-${item.importance}">${getImportanceLabel(item.importance)}</span>
+                      <span class="badge badge-format">${item.format}</span>
+                    </div>
+                    <h4 class="tl-title" style="margin-top:5px;">${item.title}</h4>
+                    <div class="tl-meta">
+                      <span>${item.year}</span>
+                      <span>•</span>
+                      <span>~${formatDuration(item.duration)}</span>
+                    </div>
+                  </div>
+
+                  <div class="tl-footer-row">
+                    <button class="watch-check-btn ${isWatched ? 'checked' : ''}" data-watch-id="${item.id}">
+                      ${isWatched ? '✓ Regardé' : '○ Marquer regardé'}
+                    </button>
+                    <button class="tl-quick-edit" data-jump-id="${item.id}" title="Modifier ce choix">
+                      Modifier
+                    </button>
+                  </div>
+                </div>
+              </article>
+            `;
+          });
+          html += `</div>`;
+        });
+
+        html += `</div>`;
+      });
+
+      container.innerHTML = html;
+
+      // Écouteurs des cases "Regardé"
+      container.querySelectorAll('[data-watch-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.watchId;
+          state.watched[id] = !state.watched[id];
+          saveState();
+          renderTimeline();
+        });
+      });
+
+      // Écouteurs "Modifier" sur une carte précise
+      container.querySelectorAll('[data-jump-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = TITLES.findIndex(t => t.id === btn.dataset.jumpId);
+          if (idx >= 0) {
+            state.quizIndex = idx;
+            renderQuizCard();
+            showScreen('screen-quiz');
+          }
+        });
+      });
+    }
+
+    /* =========================================================
+       EXPORT TEXTE & COPIE PRESSE-PAPIERS
+       ========================================================= */
+    function buildShareableText() {
+      const items = getFilteredTimelineItems();
+      if (items.length === 0) {
+        return "🛡️ Ma frise Avengers: Doomsday\nJe suis déjà à jour sur tous les titres sélectionnés !";
+      }
+
+      const remainingMinutes = items
+        .filter(i => !state.watched[i.id])
+        .reduce((acc, i) => acc + i.duration, 0);
+
+      let lines = [
+        '🎬 MA FRISE AVENGERS: DOOMSDAY',
+        `⏱️ Temps restant estimé : ${formatDuration(remainingMinutes)} (${items.length} titres)`,
+        ''
+      ];
+
+      let num = 1;
+      ['Branche X-Men', 'Branche MCU'].forEach(groupName => {
+        const groupItems = items.filter(i => i.group === groupName);
+        if (groupItems.length === 0) return;
+
+        lines.push(`=== ${groupName.toUpperCase()} ===`);
+        groupItems.forEach(item => {
+          const status = state.answers[item.id];
+          const statusEmoji = state.watched[item.id]
+            ? '✅'
+            : status === 'unseen'
+              ? '🟢'
+              : '🟠';
+          const impEmoji = getImportanceEmoji(item.importance);
+          lines.push(
+            `${num++}. ${statusEmoji} ${impEmoji} ${item.title} (${item.year}) [${item.format}]`
+          );
+        });
+        lines.push('');
+      });
+
+      lines.push('Légende : 🟢 À voir · 🟠 À revoir · ✅ Déjà rattrapé');
+      lines.push('Importance : 🔴 Indispensable · 🔵 Important · ⚪ Non-essentiel');
+
+      return lines.join('\n');
+    }
+
+    async function copyTimeline() {
+      const text = buildShareableText();
+
+      // Méthode 1 : Clipboard API moderne
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast('Frise copiée ! Tu peux la coller dans un message.');
+          return;
+        } catch (e) {
+          // Passe au fallback
+        }
+      }
+
+      // Méthode 2 : execCommand('copy')
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) {
+          showToast('Frise copiée ! Tu peux la coller dans un message.');
+          return;
+        }
+      } catch (e) {
+        // Passe à la modale de secours
+      }
+
+      // Méthode 3 : Modale avec champ sélectionnable
+      const fallbackTa = document.getElementById('copy-fallback-text');
+      fallbackTa.value = text;
+      document.getElementById('modal-copy-fallback').classList.add('open');
+      fallbackTa.focus();
+      fallbackTa.select();
+    }
+
+    /* =========================================================
+       INITIALISATION DES ÉVÉNEMENTS
+       ========================================================= */
+    document.getElementById('btn-choice-unseen').addEventListener('click', () => submitAnswer('unseen'));
+    document.getElementById('btn-choice-long-ago').addEventListener('click', () => submitAnswer('long-ago'));
+    document.getElementById('btn-choice-recent').addEventListener('click', () => submitAnswer('recent'));
+
+    document.getElementById('btn-quiz-back').addEventListener('click', () => {
+      if (state.quizIndex > 0 && !isAnimatingCard) {
+        state.quizIndex -= 1;
+        saveState();
+        renderQuizCard();
+      }
+    });
+
+    document.getElementById('btn-edit-answers').addEventListener('click', () => {
+      state.quizIndex = 0;
+      renderQuizCard();
+      showScreen('screen-quiz');
+    });
+
+    document.querySelectorAll('#filter-format-row .filter-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.filterFormat = btn.dataset.format;
+        saveState();
+        renderTimeline();
+      });
+    });
+
+    document.querySelectorAll('#filter-imp-row .filter-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.filterImp = btn.dataset.imp;
+        saveState();
+        renderTimeline();
+      });
+    });
+
+    document.getElementById('btn-copy-timeline').addEventListener('click', copyTimeline);
+
+    // Modale de réinitialisation
+    const modalReset = document.getElementById('modal-reset');
+    document.getElementById('btn-reset-quiz').addEventListener('click', () => {
+      modalReset.classList.add('open');
+    });
+    document.getElementById('btn-reset-cancel').addEventListener('click', () => {
+      modalReset.classList.remove('open');
+    });
+    document.getElementById('btn-reset-confirm').addEventListener('click', () => {
+      state = {
+        answers: {},
+        watched: {},
+        filterFormat: 'all',
+        filterImp: 'all',
+        quizIndex: 0
+      };
+      saveState();
+      modalReset.classList.remove('open');
+      renderWelcome();
+      showScreen('screen-welcome');
+      showToast('Quiz réinitialisé.');
+    });
+
+    // Modale de secours copie
+    document.getElementById('btn-copy-fallback-close').addEventListener('click', () => {
+      document.getElementById('modal-copy-fallback').classList.remove('open');
+    });
+
+    // Démarrage
+    loadState();
+    renderWelcome();
+  </script>
+</body>
+</html>
+```
